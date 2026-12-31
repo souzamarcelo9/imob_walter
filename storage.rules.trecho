@@ -1,0 +1,15 @@
+// NÃO publique este arquivo sozinho: o projeto tem UM ruleset de Storage, compartilhado
+// entre os apps. Copie o bloco abaixo para dentro de "match /b/{bucket}/o { ... }" no
+// Console do Firebase > Storage > Regras, mantendo o que já existe lá.
+
+    match /imobiliaria/{aid}/properties/{propertyId}/{file} {
+      function isImobStaff() {
+        return request.auth != null
+          && firestore.exists(/databases/(default)/documents/imobiliaria/$(aid)/staff/$(request.auth.uid));
+      }
+      allow read: if true;
+      allow create, update: if isImobStaff()
+        && request.resource.size < 8 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isImobStaff();
+    }
